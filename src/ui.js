@@ -77,9 +77,10 @@ export function createUi({ steps, onNext, onBack, onRestart, onCaptionShown = no
     announce(step.insight ? `${step.title}, part ${step.insight} of 3` : step.title);
   };
   const setCaption = (step) => {
-    const hideNote = step.id === 'intro' || steps.indexOf(step) === steps.length - 1;
+    const hideNote = step.id === 'intro' || step.note === '' || steps.indexOf(step) === steps.length - 1;
     el.app.classList.toggle('is-statement', Boolean(step.statement));
     el.app.classList.toggle('is-finale', Boolean(step.credit));
+    el.app.classList.toggle('is-cta', Boolean(step.cta));
     el.credit.hidden = !step.credit;
     el.note.textContent = step.note ?? SIMULATED_NOTE;
     el.note.classList.toggle('is-hidden', hideNote);

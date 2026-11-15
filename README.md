@@ -19,6 +19,8 @@ README and checks (M8), then a landscape mobile version. See [docs/technical-spe
 Open `index.html` in a browser. It needs no server and no internet connection. The `main` branch is also
 published with GitHub Pages (see [Publishing](#publishing)).
 
+The call to action slide before the logo points to the [BRC recording apps](https://www.brc.ac.uk/apps) and the [NBN Atlas](https://nbnatlas.org/); the logo slide has the feedback form. The links and QR codes are in `index.html` and `assets/`, and the wording is `CTA` in `src/config.js`.
+
 Kiosk mode makes the story play itself, for a screen at an event. Click "Play automatically" on the
 opening screen, or add `?kiosk` to the address to start it at once. Any key, click, touch or mouse
 movement hands control to the visitor; with `?kiosk`, if they then leave it alone for 90 seconds it returns

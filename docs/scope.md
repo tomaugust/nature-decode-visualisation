@@ -35,7 +35,8 @@ The viewer moves through the steps with a **Next** button. Each step has a short
 | 5 | **Insight 1** | The cube rotates to face one side, for example *species × habitat*. | Rotation allowed. A narrative description sits beside the cube. |
 | 6 | **Insight 2** | The cube rotates to a second face, for example *species × year*. | As above. |
 | 7 | **Insight 3** | The cube rotates to the third face, for example *habitat × year*. | As above. |
-| 8 | **Finale** | The UKCEH logo and the tagline. | None. |
+| 8 | **Call to action** (added later) | Two cards with links and QR codes: record species with the BRC apps, and get the data from the NBN Atlas. | None. |
+| 9 | **Finale** | The UKCEH logo and the tagline. | None. |
 
 ## Data
 

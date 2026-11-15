@@ -24,13 +24,14 @@ Navigation is **Next** and **Back** only. Each press plays an animation forward 
 | Data loading | Loaded from a data file, so regenerating the data needs no code change (5). |
 | Tagline | **Our planet. Decoded.** |
 | Font | **Arial**, the brand guide's approved fallback for Suisse International. A system font, so nothing is shipped. |
-| Look | Minimalist wireframe. Titles are capitals in square brackets. White background and black text for steps 1 to 7. **The intro and the finale are black with white text**, and the background eases between them. Bounding cube edges are a fine light-grey stroke (`#B3B3B3`). |
+| Look | Minimalist wireframe. Titles are capitals in square brackets. White background and black text for steps 1 to 7 and the call to action. **The intro and the finale are black with white text**, and the background eases between them. Bounding cube edges are a fine light-grey stroke (`#B3B3B3`). |
 | Navigation | Next and Back. Back reverses the animation. No skipping. No URL state. |
 | Kiosk mode | Auto-play that loops without clicks. |
 | Categorise | Random-order recolour, 2 seconds at most. |
 | Sort | Physics-driven heaps. No labels. |
 | Cursor repulsion | Every step before Arrange. |
 | Arrange and Insights | Drag to rotate. No zoom. Snaps back to the intended view on release. |
+| Call to action | The cube splits down the middle; the halves sit over two cards: record species with the BRC apps, and get the data from the NBN Atlas. Each has a link and a QR code. |
 | Finale | Cubes dissolve into the dots of the UKCEH symbol, then the logo and tagline lock-up appears, with Restart. |
 | Species colours | Brand palette, checked for colour-blind safety (10). |
 | Tooltips | None. Dropped. |
@@ -141,7 +142,8 @@ The 3D canvas fills the whole page, and the caption sits over its lower part:
 - The title, the footnote and the narration each fade and slide left when the step changes. On a new step the order is the title, then the tags and labels, then the narration (7.9).
 - **Intro (black background, white text):** the sentence "Decoding nature reveals its stories." large and centred over the network, with the UKCEH logo below it. The sketch's four words (beautiful, intuitive, captivating, inspiring) are design aims for the team, not display text.
 - **Conclusion:** the same sentence as a title alone, in capitals and brackets, centred at the bottom, with no narration.
-- **Finale:** the logo lock-up on black, a small credit link in place of the caption ("Design and implementation by Tom August"), and **Restart** in place of Next.
+- **Call to action:** on white, the two halves of the cube, smaller, over two cards side by side. Each has a heading, a line of text, a link that opens in a new tab and a QR code. The caption is read out to screen readers only.
+- **Finale:** the logo lock-up on black, a feedback form link and QR code at the bottom left, a small credit link in place of the caption ("Design and implementation by Tom August"), and **Restart** in place of Next.
 
 ### 4.3 Look
 
@@ -187,7 +189,7 @@ Generator tasks (M0):
 
 ### 6.1 Rules
 
-- Linear states: `intro → data → categorise → sort → arrange → insight1 → insight2 → insight3 → conclusion → finale`.
+- Linear states: `intro → data → categorise → sort → arrange → insight1 → insight2 → insight3 → conclusion → cta → finale`.
 - Each step module exports `enter()` (play forward from the previous step), `reverse()` (play back to the previous step) and `exit()` (clean up).
 - **Deterministic transitions** (recolour, rotation, flight to grid cells, finale) are tweens, and reverse plays the same tween backwards.
 - **Physics transitions** cannot be rewound. When the user leaves a step forward, the controller stores a **snapshot** of every cube's position, rotation and colour. Back eases the cubes from wherever they are to that snapshot over about 1.2 seconds, then hands them back to physics. Going forward again runs the physics fresh.
@@ -205,7 +207,8 @@ Generator tasks (M0):
 | Sort → Arrange | Each heap lifts in turn and its cubes fly into their sheet of the cube, 3.5 s in all | Ease to the Sort snapshot, 1.5 s |
 | Arrange → Insight 1 → 2 → 3 | The camera pulls back a little (0.6 s), then the cube turns while the camera draws in to the face (2.5 s in all), with the colours changing over 1 s | Same, reversed |
 | Insight 3 → Conclusion | As Back from Insight 1 to Arrange, without the axis titles: pull back, turn to the arranged angle, solid colours | The Insight 3 turn |
-| Conclusion → Finale | The cubes not needed fade to white and shrink (0.9 s). Then the background eases from white to black while the 26 chosen cubes fly to the logo dots and the camera squares up (3 s), then the lock-up fades in (1 s) | Lock-up fades out (0.5 s), cubes fly back and the page goes white (2.5 s) |
+| Conclusion → Call to action | The cube turns square on and the camera squares up while the cube splits by time into two halves, each shrunk and slid over its card (2.5 s). Then the cards fade in (0.8 s) | The cards fade out (0.4 s), then the halves rejoin and the cube turns back (2 s) |
+| Call to action → Finale | The cards fade out and the cubes not needed fade to white and shrink (0.9 s). Then the background eases from white to black while the 26 chosen cubes fly to the logo dots and the camera squares up (3 s), then the lock-up fades in (1 s) | Lock-up fades out (0.5 s), cubes fly back and the page goes white (2.5 s) |
 
 Within a step, the title fades in over 1.4 s, the tags start 0 s after that, and the narration follows the last label (7.9).
 
@@ -232,7 +235,8 @@ Within a step, the title fades in over 1.4 s, the tags start 0 s after that, and
 | 6 | **Insights 2** | Turns to the top face. Cubes are opaque and coloured by how many are in their column, blue to red (7.4). Two tags off the sides of the box. | As above. |
 | 7 | **Insights 3** | Turns to the front face. Boxes round the bottom and top two rows with labels. | As above. |
 | 8 | **Conclusion** | The cube turns back to its arranged angle with no axis titles or tags. The title alone is shown at the bottom. | Drag to rotate. Spring back. |
-| 9 | **Finale** | Unneeded cubes fade out. The background eases to black. 26 randomly chosen cubes fly to the 26 logo dots, round off into discs and turn white. The lock-up fades in around the symbol. | Restart. |
+| 9 | **Call to action** | The cube splits down the middle into two halves over two cards: help us fill the cube (BRC recording apps) and explore the data yourself (NBN Atlas). The page stays white. | Click the links or scan the codes. |
+| 10 | **Finale** | Unneeded cubes fade out. The background eases to black. 26 randomly chosen cubes fly to the 26 logo dots, round off into discs and turn white. The lock-up fades in around the symbol. | Restart. |
 
 Every cube is the same object throughout and belongs to one cell (species, time, location) from the start. It is visibly the same data point from the moment it falls to the moment it lands in the cube.
 
@@ -287,12 +291,12 @@ Seen face-on, cubes in a line of sight hide each other, so each face has to show
 ### 7.7 Finale
 
 - `scripts/extract-logo-dots.mjs` finds the 26 dots (radii 17, 31 and 41 px: 6 inner, 8 middle, 12 outer) in the lock-up PNG and writes their centres and radii, in image pixels, to `assets/logo-dots.json`. Because they come from the same file as the lock-up, the dots line up with the image exactly.
-- The finale begins from the conclusion's view, so as the cubes fly the cube turns square on and the camera dollies to the face view, which is the view the symbol is placed for. The symbol is placed in screen space where the lock-up will appear.
+- The finale begins from the call to action, which has already turned the cube square on and put the camera in the face view that the symbol is placed for. The cubes start from wherever they are, the two halves. The symbol is placed in screen space where the lock-up will appear.
 - Choosing which cubes fly: 26 cubes are picked at random (a different set each time) and paired with the dots so the total flight distance is as short as possible (the Hungarian algorithm). The other cubes first fade to white and shrink away, before anything else moves.
 - In flight, each cube morphs from box to sphere, scales to its dot's radius, rotates to face the camera and fades from species colour to white. In orthographic view the result is flat white discs identical to the white logo symbol on black.
 - The lock-up image then fades in over the discs. The symbol in the image and the discs coincide, so the hand-over cannot be seen. The discs are removed after the fade.
 - The tagline is also present as text in the live region for screen readers.
-- Reverse: the image fades out, the discs reappear, and every cube returns to its cell, regaining its colour, while the cube turns back to the conclusion's angle.
+- Reverse: the image fades out, the discs reappear, and every cube returns to its place in the two halves of the call to action, regaining its colour, and the cards fade back in.
 - The final slide has a small credit link in place of the caption.
 
 ### 7.8 Intro network
@@ -380,7 +384,7 @@ From the brand palette by exhaustive search. Every nine-colour subset of the 15 
 
 Built, except the manual screen-reader pass (NVDA, VoiceOver), which still has to be done by a person.
 
-- **Keyboard.** Next, Back and Restart are real buttons, reachable by Tab, with a visible focus ring. Enter and Space press the focused button. Global shortcuts that never conflict: **Page Down** or **N** for Next, **Page Up** or **B** for Back. On the steps where the cube turns (Arrange, the Insights, the conclusion) the canvas takes focus with Tab, and the **arrow keys** turn the cube while held; when they are let go it springs back (`ROTATE.keySpeed`). The canvas has `role="application"` with the hint "Use the arrow keys to turn it" in its label on those steps, and `role="img"` elsewhere.
+- **Keyboard.** Next, Back and Restart are real buttons, reachable by Tab, with a visible focus ring. Enter and Space press the focused button. Global shortcuts that never conflict: **Page Down** or **N** for Next, **Page Up** or **B** for Back. On the steps where the cube turns (Arrange, the Insights, the conclusion; not the call to action) the canvas takes focus with Tab, and the **arrow keys** turn the cube while held; when they are let go it springs back (`ROTATE.keySpeed`). The canvas has `role="application"` with the hint "Use the arrow keys to turn it" in its label on those steps, and `role="img"` elsewhere.
 - **Screen readers.** A hidden live region (`#announcer`) is read in the same order as the screen: the step's title (with "part 2 of 3" on the Insights), then each tag and label as it comes in, then the caption, then the plain-text description of the pattern for an Insight (`summary` in `config.js`). The canvas has an `aria-label` for the current scene. The tags and the visible title are not announced twice.
 - **Reduced motion: switched off.** A reduced version is built (`src/motion.js`) but the page deliberately does not follow `prefers-reduced-motion`, because embedded browsers report it and played the animation too fast to follow. It is used only with `?motion=reduced` in the address. When on: no animation lasts longer than 0.4 s, so moves become quick fades; the text fades without sliding; the cube cuts to its new angle; the drop and the sort are run out of sight (stopping as soon as the cubes are at rest) and the cubes then fade in; there is no explosion; the cursor does not push cubes; the intro network holds still; the tags draw quickly. Whether to follow the system setting by default is a decision to revisit before any public launch.
 - **No WebGL.** The page shows a note, and every step still gives its title and caption; the words of the step's tags and labels are shown as a plain list where the 3D view would be. Next and Back change the page colour and the words.

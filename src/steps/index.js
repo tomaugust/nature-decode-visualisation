@@ -10,6 +10,7 @@ import { sortStep } from './sort.js';
 import { arrangeStep } from './arrange.js';
 import { insight1Step, insight2Step, insight3Step } from './insights.js';
 import { conclusionStep } from './conclusion.js';
+import { ctaStep } from './cta.js';
 import { finaleStep } from './finale.js';
 
 const PLACEHOLDER_PAUSE = 0.4; // seconds
@@ -23,6 +24,7 @@ const built = {
   insight2: insight2Step,
   insight3: insight3Step,
   conclusion: conclusionStep,
+  cta: ctaStep,
   finale: finaleStep,
 };
 

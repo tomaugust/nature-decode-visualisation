@@ -105,24 +105,21 @@ export function finaleTargets(positions, layout, random = Math.random) {
   return targets;
 }
 
-// The lock-up image over the stage: placed to match the dots, and faded in and out. `followers` are
-// other elements (the feedback link and QR code) that fade and hide together with it.
-export function createLogo(element, followers = []) {
+// A fade in and out for overlay elements (the lock-up, the call-to-action cards): `amount` runs from 0
+// (hidden) to 1, and the elements' opacity follows it and they are hidden when it reaches 0.
+export function createFade(elements) {
+  const list = [].concat(elements);
   let amount = 0;
   let running = null;
   const apply = () => {
-    for (const e of [element, ...followers]) {
+    for (const e of list) {
       e.style.opacity = String(amount);
       e.hidden = amount <= 0.001;
     }
   };
   apply();
   return {
-    element,
     get amount() { return amount; },
-    place(rect) {
-      Object.assign(element.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
-    },
     fadeTo(target, seconds) {
       running?.cancel();
       const from = amount;
@@ -134,5 +131,19 @@ export function createLogo(element, followers = []) {
       });
       return running.finished.then(() => undefined);
     },
+  };
+}
+
+// The lock-up image over the stage: placed to match the dots, and faded in and out. `followers` are
+// other elements (the feedback link and QR code) that fade and hide together with it.
+export function createLogo(element, followers = []) {
+  const fade = createFade([element, ...followers]);
+  return {
+    element,
+    get amount() { return fade.amount; },
+    place(rect) {
+      Object.assign(element.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
+    },
+    fadeTo: fade.fadeTo,
   };
 }

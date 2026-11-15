@@ -10,7 +10,8 @@ import { createCubeField } from './cubes.js';
 import { createNetwork } from './network.js';
 import { createRotation } from './rotate.js';
 import { createFrame } from './frame.js';
-import { createLogo, logoLayout } from './finale.js';
+import { createFade, createLogo, logoLayout } from './finale.js';
+import { ctaTargets } from './steps/cta.js';
 import logoDots from './logoDots.js';
 import { arrangement, cubeFrame } from './layout.js';
 import { repel } from './repulsion.js';
@@ -86,6 +87,7 @@ const frame = scene
     },
   })
   : null;
+const cta = createFade(document.getElementById('cta'));
 const logo = createLogo(document.getElementById('logo'), [document.getElementById('feedback')]);
 const rotation = scene
   ? createRotation({ element: document.getElementById('canvas-wrap'), pivot: scene.pivot })
@@ -97,6 +99,7 @@ scene?.onResize(() => {
     ctx.finaleLayout = logoLayout({ stage, image: logoDots.image, dots: logoDots.dots, unitsPerPixel: stage.unitsPerPixel });
     logo.place(ctx.finaleLayout.rect);
   }
+  if (cta.amount > 0.999) field?.flyTo(ctaTargets({ ...ctx, stage: scene.stage() }), { seconds: 0.3 }); // the halves follow the cards
 });
 scene?.cubeGroup.position.set(0, -cubeBox.centreY, 0);
 
@@ -112,12 +115,13 @@ const ctx = {
   frame,
   rotation,
   logo,
+  cta,
   cubeCentre: cubeBox.centreY,
   repel: false, // set from the current step
   setTheme: (name, seconds = DURATIONS.theme) => theme.animateTo(name, seconds),
   capture: () => field?.capture() ?? [],
   reset: async () => {
-    await logo.fadeTo(0, 0.6);
+    await Promise.all([logo.fadeTo(0, 0.6), cta.fadeTo(0, 0.6)]);
     field?.clear();
     rotation?.setTarget({ yaw: 0, pitch: 0 });
     await Promise.all([

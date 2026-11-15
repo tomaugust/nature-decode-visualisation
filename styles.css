@@ -200,6 +200,7 @@ html, body {
 /* Intro: the hero text carries the message, so the caption text is for screen readers only, and the
    hero is centred on the whole page */
 .is-intro .caption-body,
+.is-cta .caption-body,
 .is-finale .caption-body {
   position: absolute;
   width: 1px;
@@ -320,6 +321,47 @@ button:focus-visible {
   opacity: 0;
 }
 .logo[hidden] { display: none; }
+
+/* The call to action: two cards under the two halves of the cube. They fade in once the halves are in
+   place (see createFade). The QR codes sit on white, with their own quiet zone, so phones can read them. */
+.cta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: 56%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  opacity: 0;
+}
+.cta[hidden] { display: none; }
+.cta-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1.5rem;
+  text-align: center;
+}
+.cta-card h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; }
+.cta-card p { margin: 0; max-width: 26rem; font-size: 0.9375rem; line-height: 1.4; }
+.cta-link { font-weight: bold; }
+.cta-link a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.cta-qr {
+  display: block;
+  width: 7.5rem;
+  height: 7.5rem;
+  border-radius: 4px;
+  background: #fff;
+  outline: 1px solid var(--muted);
+}
+@media (max-height: 500px) {
+  .cta { top: 52%; }
+  .cta-card { gap: 0.25rem; padding: 0 0.75rem; }
+  .cta-card h2 { font-size: 1rem; }
+  .cta-card p { font-size: 0.75rem; }
+  .cta-qr { width: 4.5rem; height: 4.5rem; }
+}
 
 /* The feedback link and QR code on the last slide, in the bottom left corner. They fade in with the
    logo (see createLogo). The code sits on white, with its own quiet zone, so phones can read it. */

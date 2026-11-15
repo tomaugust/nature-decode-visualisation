@@ -36,6 +36,7 @@ export function createKiosk({
     let seconds;
     if (index === 0) seconds = config.introDwell;
     else if (index === steps.length - 1) seconds = config.finaleDwell;
+    else if (step.cta) seconds = config.ctaDwell;
     else seconds = Math.min(config.maxDwell, Math.max(config.minDwell, config.base + config.perWord * words(step.text)));
     return reduced() ? seconds * 2 : seconds;
   }

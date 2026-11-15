@@ -8,6 +8,7 @@ import { createCubeField } from '../src/cubes.js';
 import { arrangement } from '../src/layout.js';
 import { assign, createLogo, finaleTargets, logoLayout } from '../src/finale.js';
 import { finaleStep } from '../src/steps/finale.js';
+import { ctaStep, ctaTargets } from '../src/steps/cta.js';
 import { CUBE } from '../src/config.js';
 import logoDots from '../src/logoDots.js';
 import { LOGO } from '../src/config.js';
@@ -245,6 +246,7 @@ function fakeContext() {
       showFaceTitles: (h, v) => { log.push(['titles', h, v]); return Promise.resolve(); },
     },
     rotation: { setTarget: (t) => log.push(['target', t.yaw, t.pitch]) },
+    cta: { fadeTo: (a) => { log.push(['cta', a]); return Promise.resolve(); } },
     logo: {
       place: (r) => log.push(['place', r.width]),
       fadeTo: (a) => { log.push(['logo', a]); return Promise.resolve(); },
@@ -275,7 +277,7 @@ test('the finale flies the cubes to the dots as the page goes black, then fades 
   assert.deepEqual(log.at(-1), ['visible', false], 'the cubes are hidden once the lock-up has taken over');
 });
 
-test('Back from the finale shows the cubes again, hides the lock-up and returns to the conclusion view', async () => {
+test('Back from the finale shows the cubes again, hides the lock-up and returns to the two halves of the call to action', async () => {
   const { ctx, log } = fakeContext();
   await finaleStep.reverse(ctx);
   assert.deepEqual(log[0], ['visible', true]);
@@ -284,8 +286,45 @@ test('Back from the finale shows the cubes again, hides the lock-up and returns 
   const fly = log.find((l) => l[0] === 'fly');
   assert.equal(fly[2].morph, 0);
   assert.equal(fly[2].glow, 0);
-  assert.deepEqual(log.find((l) => l[0] === 'target'), ['target', CUBE.yaw, CUBE.tilt]);
-  assert.deepEqual(log.find((l) => l[0] === 'view'), ['view', 'cube']);
-  assert.equal(log.some((l) => l[0] === 'titles'), false, 'no axis titles in the conclusion');
-  assert.ok(ctx.targets.every((t) => t.scale === 1), 'every cube returns at full size');
+  assert.deepEqual(ctx.targets, ctaTargets({ ...ctx, stage: ctx.scene.stage() }), 'the cubes go to the halves, not the cells');
+  assert.deepEqual(log.at(-1), ['cta', 1], 'the cards come back last');
+  assert.equal(log.some((l) => l[0] === 'view' || l[0] === 'box'), false, 'the view stays face-on');
+});
+
+test('the finale fades the call-to-action cards out as it starts', async () => {
+  const { ctx, log } = fakeContext();
+  await finaleStep.enter(ctx);
+  assert.deepEqual(log.find((l) => l[0] === 'cta'), ['cta', 0]);
+});
+
+// ---- the call to action -----------------------------------------------------------------------
+test('the call to action splits the cube into two halves, left and right of the middle', () => {
+  const stage = { width: 1280, height: 663, unitsPerPixel: 0.025 };
+  const targets = ctaTargets({ cube, cubeCentre: 7.1, stage });
+  assert.equal(targets.length, cube.cubes.length);
+  const left = targets.filter((t) => t.x < 0);
+  const right = targets.filter((t) => t.x > 0);
+  assert.equal(left.length + right.length, cube.cubes.length, 'every cube is in one half');
+  assert.ok(left.length > 0 && right.length > 0, 'both halves have cubes');
+  assert.ok(targets.every((t) => t.scale > 0 && t.scale <= 1));
+  const halfWidth = (stage.width / 4) * stage.unitsPerPixel;
+  const middle = (list) => (Math.min(...list.map((t) => t.x)) + Math.max(...list.map((t) => t.x))) / 2;
+  assert.ok(Math.abs(middle(left) + halfWidth) < 0.6, 'the left half is over the left card');
+  assert.ok(Math.abs(middle(right) - halfWidth) < 0.6, 'the right half is over the right card');
+  assert.ok(targets.every((t) => t.y > 7.1), 'both halves sit above the middle, over the cards');
+});
+
+test('the call to action turns the cube face-on, splits it, then fades the cards in; Back rejoins it', async () => {
+  const { ctx, log } = fakeContext();
+  await ctaStep.enter(ctx);
+  assert.deepEqual(log.find((l) => l[0] === 'target'), ['target', 0, 0]);
+  assert.deepEqual(log.find((l) => l[0] === 'view'), ['view', 'face']);
+  assert.equal(log.find((l) => l[0] === 'fly')[1], cube.cubes.length);
+  assert.deepEqual(log.at(-1), ['cta', 1], 'the cards come after the cubes have moved');
+  const back = fakeContext();
+  await ctaStep.reverse(back.ctx);
+  assert.deepEqual(back.log[0], ['cta', 0]);
+  assert.deepEqual(back.log.find((l) => l[0] === 'target'), ['target', CUBE.yaw, CUBE.tilt]);
+  assert.deepEqual(back.log.find((l) => l[0] === 'view'), ['view', 'cube']);
+  assert.ok(back.ctx.targets.every((t) => t.scale === 1), 'every cube returns at full size');
 });

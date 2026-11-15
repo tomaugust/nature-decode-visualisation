@@ -56,7 +56,10 @@ export const DURATIONS = {
   finaleFade: 0.9, // the cubes that are not needed fade away this long before the others fly to the dots
   finale: 3.0, // the cubes fly to the dots of the logo, and the page fades to black, over this time...
   logoFade: 1.0, // ...then the logo lock-up fades in over the dots in this time
-  finaleBack: 2.5, // on Back the cubes fly back to the cube
+  finaleBack: 2.5, // on Back the cubes fly back to the two halves of the call to action
+  cta: 2.5, // the cube splits and the halves slide apart over this time...
+  ctaFade: 0.8, // ...then the two cards fade in in this time
+  ctaBack: 2.0, // on Back the halves rejoin into the cube
   arrange: 3.5, // every cube is in its cell within this time: heaps lift one after another...
   arrangeFlight: 1.5, // ...and each cube takes this long to fly to its cell
   arrangeFrame: 2.0, // the frame (box, arrow and titles) starts to fade in this long after the lift starts...
@@ -196,9 +199,31 @@ export const KIOSK = {
   minDwell: 5,
   maxDwell: 20,
   finaleDwell: 8,
+  ctaDwell: 12, // the call to action: time to read two cards and scan a code
   idleReturn: 90,
   pointerGrace: 3,
   cursorSpeed: 0.55,
+};
+
+// The call to action: the cube splits down the middle and the two halves, shrunk to `halfHeight` of the
+// stage's height, sit over the two cards, with their middles `centreY` of the way down the stage.
+export const CTA = {
+  halfHeight: 0.4,
+  centreY: 0.27,
+  cards: [
+    {
+      title: 'Help us fill the cube',
+      text: 'Every record you collect adds to our picture of how biodiversity is changing. Download a recording app and send us your sightings.',
+      url: 'https://www.brc.ac.uk/apps',
+      label: 'brc.ac.uk/apps',
+    },
+    {
+      title: 'Explore the data yourself',
+      text: 'Species records are free to download from the NBN Atlas, so you can run your own analyses.',
+      url: 'https://nbnatlas.org/',
+      label: 'nbnatlas.org',
+    },
+  ],
 };
 
 // The logo in the finale: the lock-up image fills this share of the stage, as far as its shape
@@ -373,6 +398,15 @@ export const STEPS = [
     rotate: true,
     theme: 'light',
     canvasLabel: 'The finished data cube, seen from the front and side. Decoding nature reveals its stories. Drag to rotate it.',
+  },
+  {
+    id: 'cta',
+    title: 'Get involved',
+    text: CTA.cards.map((c) => `${c.title}. ${c.text} ${c.label}.`).join(' '), // read out by screen readers; the cards show it
+    cta: true, // the two cards replace the title and caption
+    note: '', // no "Simulated data." footnote
+    theme: 'light',
+    canvasLabel: 'The data cube splits in two. Left: help us fill the cube by recording species. Right: explore the data yourself.',
   },
   {
     id: 'finale',

@@ -117,6 +117,19 @@ test('the time on a step grows with the words in its caption, within limits', ()
   assert.ok(dwellOf(steps.findIndex((s) => s.statement)) >= KIOSK.minDwell, 'a title with no caption still stays a while');
 });
 
+test('the call to action stays long enough to read two cards and scan a code', () => {
+  const { time, log, kiosk, settle } = setup();
+  kiosk.start();
+  const cta = steps.findIndex((s) => s.cta);
+  assert.ok(cta > 0 && cta < last);
+  settle(cta);
+  time.advance(KIOSK.ctaDwell * 1000 - 1);
+  const before = log.length;
+  assert.equal(log.length, before);
+  time.advance(2);
+  assert.equal(log.length, before + 1, 'it moves on after ctaDwell');
+});
+
 test('after the last step it starts the story again', () => {
   const { time, log, kiosk, settle } = setup();
   kiosk.start();
